@@ -1,0 +1,499 @@
+https://github.com/Forkofoof/Emoji-challenge-.git
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Emoji Guess</title>
+<style>
+    body {
+        margin: 0;
+        background: #0d0d0d;
+        color: white;
+        font-family: Arial, sans-serif;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    #emoji {
+        font-size: 120px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        margin-bottom: 20px;
+    }
+
+    #inputBox {
+        display: none;
+        text-align: center;
+    }
+
+    #guessInput {
+        padding: 10px;
+        font-size: 20px;
+        width: 260px;
+        border: 2px solid white;
+        border-radius: 8px;
+        outline: none;
+        text-align: center;
+        transition: 0.2s;
+    }
+
+    #startBtn {
+        position: absolute;
+        bottom: 40px;
+        font-size: 22px;
+        background: #222;
+        color: white;
+        padding: 12px 25px;
+        border-radius: 30px;
+        border: 2px solid white;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    #startBtn:hover {
+        transform: scale(1.08);
+    }
+
+    #score {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        font-size: 28px;
+    }
+
+    #leaderboard {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        font-size: 18px;
+    }
+
+    .correct {
+        box-shadow: 0 0 20px 5px green;
+    }
+
+    .wrong {
+        box-shadow: 0 0 20px 5px red;
+    }
+</style>
+</head>
+<body>
+
+<div id="leaderboard"></div>
+<div id="score">Score : 0</div>
+<div id="emoji">❓</div>
+
+<div id="inputBox">
+    <input id="guessInput" placeholder="Nom de l'emoji...">
+</div>
+
+<button id="startBtn">Commencer</button>
+
+<script>
+// 🔥 Liste des emojis + leurs réponses acceptées
+const emojiList = [
+    {emoji:"🌍", names:["terre","planète terre","earth","globe"]},
+    {emoji:"🔥", names:["feu","flamme"]},
+    {emoji:"😂", names:["rire","mdr","lol","joy","larmes de joie"]},
+    {emoji:"😎", names:["cool","lunettes","sunglasses"]},
+    {emoji:"🐱", names:["chat","kitty","cat"]},
+    {emoji:"🚗", names:["voiture","car"]},
+    {emoji:"⭐", names:["étoile","star"]},
+    {emoji:"🍎", names:["pomme","apple"]},
+    {emoji:"☁️", names:["nuage","cloud"]},
+    {emoji:"⚽", names:["football","foot","soccer","ballon"]},
+];
+
+let score = 0;
+let currentEmoji;
+let canPlay = false;
+
+// Classement (localStorage)
+let leaderboard = JSON.parse(localStorage.getItem("emojiScoreList")) || [];
+
+function updateLeaderboard() {
+    leaderboard.sort((a,b)=>b.score - a.score);
+    let html = "<b>🏆 Classement :</b><br>";
+    leaderboard.slice(0,5).forEach((p,i)=>{
+        html += `${i+1}. ${p.score} points<br>`;
+    });
+    document.getElementById("leaderboard").innerHTML = html;
+}
+
+updateLeaderboard();
+
+// 🔥 Fonction qui choisit un emoji
+function newEmoji() {
+    let random = emojiList[Math.floor(Math.random()*emojiList.length)];
+    currentEmoji = random;
+    document.getElementById("emoji").textContent = random.emoji;
+    document.getElementById("emoji").style.opacity = 1;
+}
+
+// 🔥 Démarrage du jeu
+document.getElementById("startBtn").onclick = () => {
+    score = 0;
+    document.getElementById("score").textContent = "Score : 0";
+    document.getElementById("startBtn").style.display = "none";
+    document.getElementById("inputBox").style.display = "block";
+    newEmoji();
+    canPlay = true;
+};
+
+// 🔥 Vérification de la réponse
+document.getElementById("guessInput").addEventListener("keydown", function(e){
+    if(e.key === "Enter" && canPlay){
+        let answer = this.value.toLowerCase().trim();
+        this.value = "";
+
+        if(currentEmoji.names.includes(answer)){
+            // ✔ Réponse juste
+            score++;
+            document.getElementById("score").textContent = "Score : " + score;
+            this.classList.add("correct");
+            setTimeout(()=>this.classList.remove("correct"),300);
+
+            newEmoji();
+        } else {
+            // ❌ Mauvaise réponse
+            this.classList.add("wrong");
+            setTimeout(()=>this.classList.remove("wrong"),400);
+
+            // Ajouter au classement
+            leaderboard.push({score});
+            localStorage.setItem("emojiScoreList", JSON.stringify(leaderboard));
+            updateLeaderboard();
+
+            // Reset
+            canPlay = false;
+            document.getElementById("emoji").style.opacity = 0;
+            document.getElementById("inputBox").style.display = "none";
+            document.getElementById("startBtn").style.display = "block";
+        }
+    }
+});
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Emoji Challenge</title>
+<style>
+/* ================== Style Global ================== */
+body {
+    margin: 0;
+    background: #0d0d0d;
+    color: white;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    transition: background 0.3s;
+}
+h1 { margin-bottom: 40px; }
+
+/* ================== Menu ================== */
+.menu, .submenu, .game, .options, .credits {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+}
+
+button {
+    padding: 15px 120px;
+    margin: 12px;
+    font-size: 22px;
+    border-radius: 30px;
+    border: 2px solid white;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    font-weight: bold;
+    background: #222;
+    color: white;
+}
+button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 15px #fff;
+}
+
+/* Mode Difficile rouge */
+.difficile {
+    border-color: red;
+    background: #800000;
+}
+.locked {
+    border-color: darkred;
+    background: #550000;
+    cursor: not-allowed;
+}
+
+/* ================== Game ================== */
+#emoji {
+    font-size: 120px;
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.3s;
+    margin-bottom: 20px;
+}
+#guessInput {
+    padding: 12px;
+    font-size: 20px;
+    width: 260px;
+    border: 2px solid white;
+    border-radius: 8px;
+    text-align: center;
+    outline: none;
+    transition: 0.2s;
+}
+.correct { box-shadow: 0 0 20px 5px green; }
+.wrong { box-shadow: 0 0 20px 5px red; }
+#startBtn {
+    position: absolute;
+    bottom: 40px;
+    font-size: 22px;
+    background: #222;
+    color: white;
+    padding: 12px 25px;
+    border-radius: 30px;
+    border: 2px solid white;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+/* ================== Score & Leaderboard ================== */
+#score {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    font-size: 28px;
+}
+#leaderboard {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    font-size: 18px;
+}
+
+/* ================== Animations ================== */
+.fadeIn {
+    animation: fadeIn 0.5s forwards;
+}
+@keyframes fadeIn {
+    from {opacity:0; transform: scale(0.5);}
+    to {opacity:1; transform: scale(1);}
+}
+</style>
+</head>
+<body>
+
+<!-- ========== MENU PRINCIPAL ========== -->
+<div class="menu">
+    <h1>Emoji Challenge</h1>
+    <button id="playBtn">Jouer</button>
+    <button id="optionsBtn">Options</button>
+    <button id="creditsBtn">Crédits</button>
+</div>
+
+<!-- ========== SOUS MENU JOUER ========== -->
+<div class="submenu">
+    <h1>Choisir un mode</h1>
+    <button id="normalBtn">Mode Normal</button>
+    <button id="hardBtn" class="difficile">Mode Difficile</button>
+    <button id="backMenuBtn">Retour</button>
+</div>
+
+<!-- ========== OPTIONS ========== -->
+<div class="options">
+    <h1>Options</h1>
+    <button id="resetLeaderboard">Reset Classement</button>
+    <button id="backOptionsBtn">Retour</button>
+</div>
+
+<!-- ========== CRÉDITS ========== -->
+<div class="credits">
+    <h1>Crédits</h1>
+    <p>Créé par MVX</p>
+    <button id="backCreditsBtn">Retour</button>
+</div>
+
+<!-- ========== JEU ========== -->
+<div class="game">
+    <h1>Emoji Challenge</h1>
+    <div id="emoji">❓</div>
+    <input id="guessInput" placeholder="Nom de l'emoji..." />
+    <button id="startBtn">Commencer Ici</button>
+</div>
+
+<div id="score">Score : 0</div>
+<div id="leaderboard"></div>
+
+<script>
+// ================== Variables ==================
+const menu = document.querySelector(".menu");
+const submenu = document.querySelector(".submenu");
+const game = document.querySelector(".game");
+const options = document.querySelector(".options");
+const credits = document.querySelector(".credits");
+
+const playBtn = document.getElementById("playBtn");
+const optionsBtn = document.getElementById("optionsBtn");
+const creditsBtn = document.getElementById("creditsBtn");
+const backMenuBtn = document.getElementById("backMenuBtn");
+const normalBtn = document.getElementById("normalBtn");
+const hardBtn = document.getElementById("hardBtn");
+const backOptionsBtn = document.getElementById("backOptionsBtn");
+const backCreditsBtn = document.getElementById("backCreditsBtn");
+const resetLeaderboard = document.getElementById("resetLeaderboard");
+const startBtn = document.getElementById("startBtn");
+const emojiDisplay = document.getElementById("emoji");
+const guessInput = document.getElementById("guessInput");
+const scoreDisplay = document.getElementById("score");
+const leaderboardDiv = document.getElementById("leaderboard");
+
+let score = 0;
+let currentEmoji;
+let canPlay = false;
+let hardMode = false;
+let timer;
+
+// ================== Emojis ==================
+const emojiListNormal = [
+    {emoji:"🌍", names:["terre","planète terre","earth","globe"]},
+    {emoji:"🔥", names:["feu","flamme"]},
+    {emoji:"😂", names:["rire","mdr","lol","joy","larmes de joie"]},
+    {emoji:"😎", names:["cool","lunettes","sunglasses"]},
+    {emoji:"🐱", names:["chat","kitty","cat"]},
+    {emoji:"🚗", names:["voiture","car"]},
+    {emoji:"⭐", names:["étoile","star"]},
+    {emoji:"🍎", names:["pomme","apple"]},
+    {emoji:"☁️", names:["nuage","cloud"]},
+    {emoji:"⚽", names:["football","foot","soccer","ballon"]}
+];
+
+const emojiListHard = [
+    {emoji:"🪐", names:["saturne","planète saturne","saturn"]},
+    {emoji:"🧬", names:["adn","dna"]},
+    {emoji:"🦄", names:["licorne","unicorn"]},
+    {emoji:"🥷", names:["ninja"]},
+    {emoji:"🪁", names:["cerf-volant","kite"]},
+    {emoji:"🕹️", names:["joystick","manette"]},
+    {emoji:"⚛️", names:["atome","atom"]},
+    {emoji:"🧪", names:["bécher","tube à essai","flask"]},
+    {emoji:"🪄", names:["baguette magique","wand"]},
+    {emoji:"🧊", names:["glace","ice"]}
+];
+
+// ================== Classement ==================
+let leaderboard = JSON.parse(localStorage.getItem("emojiScoreList")) || [];
+function updateLeaderboard() {
+    leaderboard.sort((a,b)=>b.score - a.score);
+    let html = "<b>🏆 Classement :</b><br>";
+    leaderboard.slice(0,5).forEach((p,i)=>{
+        html += `${i+1}. ${p.score} points<br>`;
+    });
+    leaderboardDiv.innerHTML = html;
+}
+updateLeaderboard();
+
+// ================== Navigation ==================
+menu.style.display = "flex";
+
+playBtn.onclick = ()=> { menu.style.display="none"; submenu.style.display="flex"; }
+optionsBtn.onclick = ()=> { menu.style.display="none"; options.style.display="flex"; }
+creditsBtn.onclick = ()=> { menu.style.display="none"; credits.style.display="flex"; }
+
+backMenuBtn.onclick = ()=> { submenu.style.display="none"; menu.style.display="flex"; }
+backOptionsBtn.onclick = ()=> { options.style.display="none"; menu.style.display="flex"; }
+backCreditsBtn.onclick = ()=> { credits.style.display="none"; menu.style.display="flex"; }
+
+resetLeaderboard.onclick = ()=>{
+    leaderboard = [];
+    localStorage.setItem("emojiScoreList", JSON.stringify(leaderboard));
+    updateLeaderboard();
+}
+
+// ================== Jeu ==================
+function newEmoji() {
+    let list = hardMode ? emojiListHard : emojiListNormal;
+    let random = list[Math.floor(Math.random()*list.length)];
+    currentEmoji = random;
+    emojiDisplay.textContent = random.emoji;
+    emojiDisplay.classList.add("fadeIn");
+    setTimeout(()=>emojiDisplay.classList.remove("fadeIn"),500);
+}
+
+function startGame(isHard) {
+    hardMode = isHard;
+    score = 0;
+    scoreDisplay.textContent = "Score : 0";
+    submenu.style.display = "none";
+    game.style.display = "flex";
+    startBtn.style.display = "block";
+    emojiDisplay.style.opacity = 0;
+    guessInput.style.display = "none";
+}
+
+normalBtn.onclick = ()=> startGame(false);
+hardBtn.onclick = ()=> startGame(true);
+
+startBtn.onclick = ()=>{
+    startBtn.style.display = "none";
+    guessInput.style.display = "block";
+    newEmoji();
+    canPlay = true;
+    if(hardMode) startTimer();
+}
+
+function gameOver() {
+    canPlay=false;
+    guessInput.style.display="none";
+    emojiDisplay.style.opacity=0;
+    startBtn.style.display="block";
+    leaderboard.push({score});
+    localStorage.setItem("emojiScoreList", JSON.stringify(leaderboard));
+    updateLeaderboard();
+    if(timer) clearTimeout(timer);
+}
+
+function startTimer() {
+    if(timer) clearTimeout(timer);
+    timer = setTimeout(()=>{
+        guessInput.classList.add("wrong");
+        setTimeout(()=>guessInput.classList.remove("wrong"),400);
+        gameOver();
+    },4000);
+}
+
+guessInput.addEventListener("keydown", function(e){
+    if(e.key==="Enter" && canPlay){
+        let answer = this.value.toLowerCase().trim();
+        this.value="";
+        if(currentEmoji.names.includes(answer)){
+            // ✔ Correct
+            score++;
+            if(score>=100 && hardMode) score=100;
+            scoreDisplay.textContent="Score : "+score;
+            this.classList.add("correct");
+            setTimeout(()=>this.classList.remove("correct"),300);
+            newEmoji();
+            if(hardMode) startTimer();
+        } else {
+            // ❌ Wrong
+            this.classList.add("wrong");
+            setTimeout(()=>this.classList.remove("wrong"),400);
+            gameOver();
+        }
+    }
+});
+</script>
+
+</body>
+</html>
